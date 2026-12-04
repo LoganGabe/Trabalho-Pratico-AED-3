@@ -1,5 +1,6 @@
 package interfacegrafica;
 
+import persistencia.KMP;
 import java.awt.*;
 import java.text.Normalizer;
 import java.util.Locale;
@@ -35,7 +36,7 @@ public class ListaPesquisa extends JDialog {
             ordenador.setRowFilter(new RowFilter<DefaultTableModel, Integer>() {
                 @Override public boolean include(Entry<? extends DefaultTableModel, ? extends Integer> linha) {
                     for (int i = 0; i < linha.getValueCount(); i++) {
-                        if (normalizar(linha.getStringValue(i)).contains(termo)) return true;
+                        if (KMP.contem(normalizar(linha.getStringValue(i)), termo)) return true;
                     }
                     return false;
                 }

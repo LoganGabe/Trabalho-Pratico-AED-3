@@ -13,7 +13,7 @@ try {
     [IO.File]::WriteAllLines($listaCatalogo, $fontesCatalogo)
     & javac --release 11 -encoding UTF-8 -d $classesCatalogo "@$listaCatalogo"
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar os testes.' }
-    $testesCatalogo = @('JogoDesenvolvedoraTest', 'ArquivoJogoDesenvolvedoraTest', 'RelacionamentoJogoDesenvolvedoraTest', 'CatalogoTest', 'TestSuite')
+    $testesCatalogo = @('BackupTest', 'JogoDesenvolvedoraTest', 'ArquivoJogoDesenvolvedoraTest', 'RelacionamentoJogoDesenvolvedoraTest', 'CatalogoTest', 'TestSuite')
     if ($Interface) { $testesCatalogo += 'InterfaceGraficaTest' }
     foreach ($testeCatalogo in $testesCatalogo) {
         $baseCatalogo = Join-Path $temporarioCatalogo $testeCatalogo

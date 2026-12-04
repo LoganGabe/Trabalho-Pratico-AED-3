@@ -3,6 +3,7 @@ package interfacegrafica;
 import entidades.*;
 import persistencia.*;
 import java.nio.file.*;
+import persistencia.Backup;
 
 /** Uma sessão de arquivos e serviços. A interface serializa o acesso em uma única tarefa. */
 public class Catalogo implements AutoCloseable {
@@ -17,6 +18,10 @@ public class Catalogo implements AutoCloseable {
     public RelacionamentoJogoDesenvolvedora relacionamentos;
 
     public Catalogo() throws Exception {
+        abrir();
+    }
+
+    private void abrir() throws Exception {
         try {
             arquivoJogos = new Arquivo<>("jogos", Jogo.class.getConstructor());
             arquivoPublicadoras = new Arquivo<>("publicadoras", Publicadora.class.getConstructor());
@@ -53,6 +58,28 @@ public class Catalogo implements AutoCloseable {
             // Arquivo reconstrói o Hash; os serviços precisam receber a nova instância.
             arquivoJogos = new Arquivo<>("jogos", Jogo.class.getConstructor());
             conectar();
+        }
+    }
+
+    private static final Path PASTA_DADOS = Path.of("dados");
+
+    /** Backup completo (dados + índices) compactado com LZW em um único arquivo. */
+    public Backup.Resultado fazerBackup(Path destino) throws Exception {
+        close(); // garante que nada fique pendente e que os arquivos estejam liberados
+        try {
+            return Backup.compactar(PASTA_DADOS, destino);
+        } finally {
+            abrir();
+        }
+    }
+
+    /** Restaura os arquivos originais a partir do backup e reabre o catálogo sobre eles. */
+    public Backup.Resultado restaurarBackup(Path origem) throws Exception {
+        close();
+        try {
+            return Backup.restaurar(origem, PASTA_DADOS);
+        } finally {
+            abrir();
         }
     }
 

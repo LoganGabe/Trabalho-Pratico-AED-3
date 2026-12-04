@@ -36,6 +36,10 @@ public class JanelaPrincipal extends JFrame {
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 25f));
         topo.add(titulo, BorderLayout.NORTH);
         topo.add(new JLabel("Gerencie jogos, publicadoras, desenvolvedoras e seus relacionamentos."));
+        JPanel backup = new JPanel(new GridLayout(1, 0, 6, 0));
+        backup.add(botao("Gerar backup (LZW)", this::gerarBackup));
+        backup.add(botao("Restaurar backup", this::restaurarBackup));
+        topo.add(backup, BorderLayout.EAST);
         add(topo, BorderLayout.NORTH);
         criarCadastros();
         add(abas);
@@ -94,6 +98,15 @@ public class JanelaPrincipal extends JFrame {
         };
         jogos.barra.add(botao("Ordenar arquivo por nome", () -> {
             if (confirmar("Executar a ordenação externa por nome?")) executar(() -> { catalogo.ordenar(); return carregar("Arquivo ordenado e Hash reconstruído."); });
+        }));
+        jogos.barra.add(botao("Pesquisar por nome (KMP)", () -> {
+            String padrao = JOptionPane.showInputDialog(JanelaPrincipal.this, "Padrão a buscar no nome do jogo:");
+            if (padrao == null) return;
+            if (padrao.trim().isEmpty()) throw new IllegalArgumentException("Informe um padrão de pesquisa.");
+            executar(() -> {
+                List<Jogo> lista = catalogo.jogos.pesquisarPorNome(padrao);
+                return () -> mostrarJogos("Jogos cujo nome contém \"" + padrao.trim() + "\" (KMP)", lista);
+            });
         }));
         jogos.barra.add(botao("Ver desenvolvedoras", () -> {
             Jogo selecionado = jogos.selecionado();
@@ -157,6 +170,39 @@ public class JanelaPrincipal extends JFrame {
             });
         }));
         adicionar(desenvolvedoras);
+    }
+
+    private void gerarBackup() {
+        JFileChooser escolha = new JFileChooser(".");
+        escolha.setDialogTitle("Salvar backup compactado");
+        escolha.setSelectedFile(new java.io.File("backup.lzw"));
+        if (escolha.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        java.nio.file.Path destino = escolha.getSelectedFile().toPath();
+        executar(() -> {
+            persistencia.Backup.Resultado r = catalogo.fazerBackup(destino);
+            Runnable atualizacao = carregar("Backup gerado em " + destino.getFileName() + ".");
+            return () -> {
+                atualizacao.run();
+                JOptionPane.showMessageDialog(this, r.descricao(), "Backup concluído", JOptionPane.INFORMATION_MESSAGE);
+            };
+        });
+    }
+
+    private void restaurarBackup() {
+        JFileChooser escolha = new JFileChooser(".");
+        escolha.setDialogTitle("Selecionar backup para restaurar");
+        if (escolha.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        java.nio.file.Path origem = escolha.getSelectedFile().toPath();
+        if (!confirmar("Restaurar substitui TODOS os dados atuais pelo conteúdo do backup. Continuar?")) return;
+        executar(() -> {
+            persistencia.Backup.Resultado r = catalogo.restaurarBackup(origem);
+            Runnable atualizacao = carregar("Backup restaurado.");
+            return () -> {
+                atualizacao.run();
+                JOptionPane.showMessageDialog(this, r.arquivos + " arquivo(s) restaurado(s) com sucesso.",
+                    "Restauração concluída", JOptionPane.INFORMATION_MESSAGE);
+            };
+        });
     }
 
     private void adicionar(Crud<?> crud) { cadastros.add(crud); abas.addTab(crud.nome, crud); }

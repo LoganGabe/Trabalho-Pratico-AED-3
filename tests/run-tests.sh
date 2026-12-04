@@ -11,6 +11,7 @@ mkdir -p "$WORK/classes" "$WORK/work"
 )
 cd "$WORK/work"
 java -Dfile.encoding=UTF-8 -cp "$WORK/classes" JogoDesenvolvedoraTest
+java -Dfile.encoding=UTF-8 -cp "$WORK/classes" BackupTest
 java -Dfile.encoding=UTF-8 -cp "$WORK/classes" ArquivoJogoDesenvolvedoraTest
 mkdir "$WORK/integracao"
 cd "$WORK/integracao"

@@ -109,6 +109,16 @@ public class ServicoJogo {
         return false;
     }
 
+    /** Pesquisa textual no campo nome dos jogos usando o algoritmo KMP (sem acento/caixa). */
+    public ArrayList<Jogo> pesquisarPorNome(String padrao) throws Exception {
+        ArrayList<Jogo> resultado = new ArrayList<>();
+        String p = KMP.normalizar(padrao.trim());
+        for (Jogo jogo : arquivoJogos.readAll()) {
+            if (KMP.contem(KMP.normalizar(jogo.getNome()), p)) resultado.add(jogo);
+        }
+        return resultado;
+    }
+
     public ArrayList<Jogo> listarPorPublicadora(long publicadoraId) throws Exception {
         ArrayList<Jogo> resultado = new ArrayList<>();
         ArrayList<Long> idsJogos = arvorePublicadoraJogo.read(publicadoraId);
